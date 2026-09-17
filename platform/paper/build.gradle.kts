@@ -15,7 +15,7 @@ dependencies {
     // anka: only 26.x servers; the 1.21 remapper (codebook) can't read Java 25 classes
     shade(project(":nms:v26_R1")) { isTransitive = false }
     shade(project(":nms:v26_R2")) { isTransitive = false }
-    //TODO shade(project(":nms:v26_R3")) { isTransitive = false }
+    shade(project(":nms:v26_R3")) { isTransitive = false }
 }
 
 modrinth {

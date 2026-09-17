@@ -58,7 +58,7 @@ include(
     //nms (anka: 1.21 adapters and the spigot platform are dropped, only 26.x)
     "nms:v26_R1", //26.1
     "nms:v26_R2", //26.2
-    //"nms:v26_R3", //26.3
+    "nms:v26_R3", //26.3
 
     //test
     "test-plugin"
