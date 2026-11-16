@@ -35,6 +35,7 @@ public final class AnimationStateHandler<T extends Timed> {
 
     @Getter
     private int delay = 1;
+    private int holdDebt = 0;
     private volatile TreeIterator currentIterator = null;
     private volatile T beforeKeyframe = null, afterKeyframe = null;
 
@@ -173,7 +174,20 @@ public final class AnimationStateHandler<T extends Timed> {
             beforeKeyframe = afterKeyframe,
             afterKeyframe = next
         );
-        delay = Math.round(frame());
+        var frames = Math.round(frame());
+        if (next != null && frames <= 0) {
+            // anka: a zero-length frame (loop seam, clip start) is held for one Minecraft tick, otherwise the client
+            // merges it with the next frame and spins the bone backwards; the next frames pay the tick back
+            holdDebt += Tracker.MINECRAFT_TICK_MULTIPLIER - frames;
+            frames = Tracker.MINECRAFT_TICK_MULTIPLIER;
+        } else if (holdDebt > 0) {
+            var paid = Math.min(holdDebt, frames - 1);
+            if (paid > 0) {
+                frames -= paid;
+                holdDebt -= paid;
+            }
+        }
+        delay = frames;
         return true;
     }
 

@@ -92,6 +92,11 @@ public final class MathUtil {
      */
     public static final float QUATERNION_COMPARISON_EPSILON = 1E-5F;
 
+    /**
+     * Per-component quaternion epsilon, about 0.005 degrees of rotation
+     */
+    public static final float QUATERNION_COMPONENT_EPSILON = 4E-5F;
+
     private static final Vector3f ZERO_VECTOR = new Vector3f();
 
     /**
@@ -156,7 +161,15 @@ public final class MathUtil {
      * @return similar or not
      */
     public static boolean isSimilar(@NotNull Quaternionf a, @NotNull Quaternionf b) {
-        return isSimilar(a, b, QUATERNION_COMPARISON_EPSILON);
+        // anka: dot-based check skipped every rotation under ~0.5 degrees, slow spins moved in steps
+        return isSimilarComponents(a, b, 1F) || isSimilarComponents(a, b, -1F);
+    }
+
+    private static boolean isSimilarComponents(@NotNull Quaternionf a, @NotNull Quaternionf b, float sign) {
+        return abs(a.x - sign * b.x) < QUATERNION_COMPONENT_EPSILON
+            && abs(a.y - sign * b.y) < QUATERNION_COMPONENT_EPSILON
+            && abs(a.z - sign * b.z) < QUATERNION_COMPONENT_EPSILON
+            && abs(a.w - sign * b.w) < QUATERNION_COMPONENT_EPSILON;
     }
 
     /**

@@ -47,7 +47,6 @@ val published = setOf(
     "core",
     "core:bukkit-core",
 
-    "platform:spigot",
     "platform:paper",
     "platform:fabric",
 )
@@ -56,12 +55,7 @@ include(published)
 include(
     "purpur",
 
-    //nms
-    "nms:v1_21_R3",
-    "nms:v1_21_R4",
-    "nms:v1_21_R5",
-    "nms:v1_21_R6",
-    "nms:v1_21_R7",
+    //nms (anka: 1.21 adapters and the spigot platform are dropped, only 26.x)
     "nms:v26_R1",
     "nms:v26_R2",
 
