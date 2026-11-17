@@ -332,6 +332,7 @@ public sealed interface BlueprintElement {
      * @param faces the UV mapping for the faces
      * @param lightEmission the light emission level (1-15 or null if 0)
      * @param visibility whether the cube is visible
+     * @param shade whether the cube uses directional shading
      * @since 1.15.2
      */
     record Cube(
@@ -343,7 +344,8 @@ public sealed interface BlueprintElement {
         @NotNull Float3 origin,
         @Nullable ModelFace faces,
         @Nullable Integer lightEmission,
-        boolean visibility
+        boolean visibility,
+        boolean shade
     ) implements BlueprintElement {
 
         private @NotNull Float3 identifierDegree() {
@@ -368,7 +370,7 @@ public sealed interface BlueprintElement {
             var centerOrigin = centralize(origin(), group.origin, scale);
             var groupDelta = deltaPosition(centerOrigin, qua);
             var inflate = new Float3(inflate() / scale);
-            return JsonObjectBuilder.builder()
+            var json = JsonObjectBuilder.builder()
                 .property("light_emission", group.name.tagged(BoneTags.GLOW) ? Integer.valueOf(15) : lightEmission)
                 .jsonArray("from", centralize(from(), group.origin, scale)
                     .plus(groupDelta)
@@ -393,6 +395,8 @@ public sealed interface BlueprintElement {
                     })
                     .orElse(null))
                 .build();
+            if (!shade) json.addProperty("shade", false);
+            return json;
         }
 
         /**

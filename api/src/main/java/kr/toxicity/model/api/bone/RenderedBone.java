@@ -451,7 +451,8 @@ public final class RenderedBone implements BoneEventHandler {
 
     public boolean addAnimation(@NotNull AnimationOverrideState overrideState, @NotNull BlueprintAnimation animator, @NotNull AnimationModifier modifier, @NotNull Runnable removeTask) {
         var get = animator.animator().get(name());
-        if (get == null && modifier.override(animator.override()) && overrideState.shouldSkip()) return false;
+        // anka: override skips every bone without own keys, even under a keyed parent, so lower loops keep driving it
+        if (get == null && modifier.override(animator.override())) return false;
         var type = modifier.type(animator.loop());
         var iterator = get != null ? get.iterator(type) : animator.emptyIterator(type);
         getOrCreateState(modifier.player()).state.addAnimation(animator.name(), iterator, modifier, removeTask);
@@ -460,7 +461,7 @@ public final class RenderedBone implements BoneEventHandler {
 
     public boolean replaceAnimation(@NotNull AnimationOverrideState overrideState, @NotNull String target, @NotNull BlueprintAnimation animator, @NotNull AnimationModifier modifier) {
         var get = animator.animator().get(name());
-        if (get == null && modifier.override(animator.override()) && overrideState.shouldSkip()) return false;
+        if (get == null && modifier.override(animator.override())) return false;
         var type = modifier.type(animator.loop());
         var iterator = get != null ? get.iterator(type) : animator.emptyIterator(type);
         state(modifier.player()).state.replaceAnimation(target, iterator, modifier);

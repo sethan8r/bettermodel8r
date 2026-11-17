@@ -256,6 +256,7 @@ public sealed interface ModelElement {
      * @param faces the UV mapping for the faces
      * @param lightEmission the light emission level (0-15)
      * @param _visibility the visibility state (null means visible)
+     * @param _shade the shading state (null means shaded)
      * @since 1.15.2
      */
     record Cube(
@@ -268,12 +269,17 @@ public sealed interface ModelElement {
         @NotNull Float3 origin,
         @Nullable ModelFace faces,
         @SerializedName("light_emission") int lightEmission,
-        @SerializedName("visibility") @Nullable Boolean _visibility
+        @SerializedName("visibility") @Nullable Boolean _visibility,
+        @SerializedName("shade") @Nullable Boolean _shade
     ) implements ModelElement {
 
         @Override
         public @NotNull String type() {
             return CUBE;
+        }
+
+        public boolean shade() {
+            return !Boolean.FALSE.equals(_shade);
         }
 
         /**
@@ -341,7 +347,8 @@ public sealed interface ModelElement {
                 origin(),
                 faces(),
                 Optional.of(lightEmission()).filter(i -> i > 0).orElse(null),
-                visibility()
+                visibility(),
+                shade()
             );
         }
     }
