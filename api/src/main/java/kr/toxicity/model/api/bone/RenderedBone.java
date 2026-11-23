@@ -560,6 +560,8 @@ public final class RenderedBone implements BoneEventHandler {
         //Flags
         private boolean firstTick = true;
         private boolean skipInterpolation = false;
+        private volatile boolean updated = false;
+        private volatile boolean following = false;
         private final AtomicBoolean updateAfter = new AtomicBoolean();
         private final AtomicBoolean updateCurrent = new AtomicBoolean();
 
@@ -608,26 +610,35 @@ public final class RenderedBone implements BoneEventHandler {
         }
 
         private boolean tick() {
-            var result = state.tick(() -> {
+            var own = state.tick(() -> {
                 if (uuid != null) {
                     perPlayerState.remove(uuid);
                     consumer.accept(uuid);
                 }
             }) || firstTick;
+            // anka: a bone re-sent by its parent moves with the parent, otherwise unkeyed children drift away between their own keyframes
+            var parentState = parent != null ? parent.state(uuid) : null;
+            var follow = !own && parentState != null && parentState.updated;
+            if (own) following = false;
+            else if (follow) following = true;
+            var result = own || follow;
             if (result && updateAfter.compareAndSet(false, true)) {
                 lock.accessToWriteLock(() -> before.set(current));
                 updateCurrent.set(true);
             }
+            updated = result;
             firstTick = false;
             return result;
         }
 
         private float progress() {
+            if (following && parent != null) return parent.state(uuid).progress();
             return 1F - state.progress();
         }
 
         private int interpolationDuration() {
             if (skipInterpolation) return 0;
+            if (following && parent != null) return parent.state(uuid).interpolationDuration();
             var frame = state.frame() / (float) Tracker.MINECRAFT_TICK_MULTIPLIER;
             return Math.round(frame + MathUtil.FLOAT_COMPARISON_EPSILON);
         }
