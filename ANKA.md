@@ -6,6 +6,7 @@
 
 - Исходники — на компе у **sethan8r**: `E:\IdeaProjects\bettermodel8r`.
 - GitHub — `sethan8r/bettermodel8r`, рабочая ветка **`anka`** (от тега `3.3.0`, 16.11.2026).
+- Ветка **`anka-26.3`** — `anka` + поддержка Minecraft 26.3 (Purpur 26.3), см. «Порт на 26.3» ниже.
 - Плагины `anka-plugins` компилируются против **апстримного API 3.3.0** (`libs.bettermodel`): наши правки — внутри,
   публичный API не меняли, поэтому зависимость в `anka-plugins` трогать не нужно.
 - Правки помечены в коде комментарием `// anka:` (`grep -rn "anka:" api core platform settings.gradle.kts`), кроме
@@ -18,8 +19,10 @@ gradlew :platform:bettermodel-paper:shadowJar --no-configuration-cache --no-para
 ```
 
 - Нужен **JDK 25**. Собирается только Paper под Minecraft 26.x (остальные платформы отключены в `settings.gradle.kts`).
-- Готовый jar: `build/libs/bettermodel-3.3.0-paper.jar` → на сервер в `plugins/` вместо оригинального BetterModel.
-- Отличить на сервере: оригинальный jar ≈ **2,29 МБ**, наш ≈ **1,57 МБ**.
+- Готовый jar: `build/libs/bettermodel-<project_version>-paper.jar` (в `anka-26.3` —
+  `bettermodel-3.3.0-anka.26.3-paper.jar`) → на сервер в `plugins/` вместо оригинального BetterModel.
+  Для каждой `project_version` нужен `changelog/<project_version>.md`, иначе сборка падает.
+- Отличить на сервере: оригинальный jar ≈ **2,29 МБ**, наш ≈ **1,57 МБ** (`anka`) / **1,72 МБ** (`anka-26.3`).
 
 ## Что изменено и зачем
 
@@ -51,6 +54,21 @@ gradlew :platform:bettermodel-paper:shadowJar --no-configuration-cache --no-para
 - **Стало:** если родитель отправил новое положение в этом тике, ребёнок отправляется **в тот же тик с той же длительностью
   интерполяции**, и его `worldPosition` считается по прогрессу родителя, пока не наступит его собственный ключ.
 - **Зачем:** вся цепочка (тело → рука → посох → навершие, голова → глаза → венок) двигается одним куском.
+
+## Порт на 26.3 (ветка `anka-26.3`, 06.12.2026)
+Сервера переезжают на наш Purpur 26.3. Старый jar там не включался: «officially untested» + падение cloud
+(`Couldn't find asBukkitCopy or asCraftMirror method on CraftItemStack`). Взят минимальный набор коммитов апстрима
+(`git cherry-pick -x`, исходный хэш — в тексте каждого коммита), без слияния 3.4–3.8:
+- NMS-модуль `v26_R3` и его выбор на 26.3: `23c6c696`, `254448e8`, `dfc029ad` (апстрим 3.5.0) и фиксы к нему
+  `f9880280`, `51c01ddd` (отделка брони на 26.3).
+- cloud `2.0.0-beta.16` → `2.0.1` (`a4e46b11`, `74cbb2a5`): 2.0.1 ищет ещё `CraftItemStack.asBukkitMirror`.
+- `c7eee7ab`: новый путь палитр отделки в клиентском jar (ArmorManager качает jar последнего релиза Minecraft).
+- `56013161`: `purpur-api` 26.3; `minecraft_version=26.3` — ядро компилируется против API 26.3.
+
+От себя: `v26_R1`/`v26_R2` оставлены и собираются; версия `3.3.0-anka.26.3`. Правки 1–5 выше не тронуты.
+Публичный API только дополнен (`NMSVersion.V26_R3`, `MinecraftVersion.V26_3`), `anka-plugins` трогать не нужно.
+Проверено локально на Purpur 26.3: включается без ошибок (`NMS version: V26_R3`), грузит все 41 модель; у `mimic`
+и `kraken` прежние предупреждения `Cannot parse this datapoint: "-"` (они же на проде, модели грузятся).
 
 ## Если обновлять с оригинала
 Только осознанно: перенести все правки `// anka:` на новую версию, собрать, проверить на тестовом сервере модели
